@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head><title>HealthTech Global EHR (Vulnerable Demo)</title></head>
+<body style="font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto;">
+  <h1>HealthTech Global Portal (Logged in as Patient ID: 1002)</h1>
+  
+  <h3>1. View Patient Profile (Flaw 1: BOLA/IDOR Test)</h3>
+  <a href="/api/v1/patients/1002/profile" target="_blank">My Profile (1002)</a> | 
+  <a href="/api/v1/patients/1003/profile" target="_blank">Victim Profile (1003)</a>
+
+  <h3>2. Clinical Search (Flaw 2: SQLi & Flaw 5A: Stack Leak Test)</h3>
+  <form action="/api/v1/clinical/search" method="GET" target="_blank">
+    <input name="q" placeholder="Try: ' OR '1'='1  or  ERROR" size="35">
+    <button type="submit">Search</button>
+  </form>
+
+  <h3>3. Add Prescription Note (Flaw 3: Stored XSS Test)</h3>
+  <form id="xssForm">
+    <input id="noteInput" placeholder="Try: <script>alert('XSS')</script>" size="40">
+    <button type="submit">Save Note</button>
+  </form>
+  <p><a href="/api/v1/prescriptions/view" target="_blank">View Rendered Prescriptions</a></p>
+
+  <h3>4. Upload Lab Report (Flaw 4: Unrestricted File Upload Test)</h3>
+  <form action="/api/v1/lab-reports/upload" method="POST" enctype="multipart/form-data" target="_blank">
+    <input type="file" name="report">
+    <button type="submit">Upload</button>
+  </form>
+
+  <script>
+    document.getElementById('xssForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await fetch('/api/v1/prescriptions/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: document.getElementById('noteInput').value })
+      });
+      alert('Saved! Click "View Rendered Prescriptions" to trigger XSS.');
+    };
+  </script>
+</body>
+</html>
