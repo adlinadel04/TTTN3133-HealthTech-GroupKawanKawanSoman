@@ -159,7 +159,7 @@ app.get('/api/v1/prescriptions/view', (req, res) => {
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, 'public/uploads/'), // Public web root!
   filename: (req, file, cb) => cb(null, file.originalname) // Trusts client filename!
-})
+});
 const upload = multer({ storage });
 
 app.post('/api/v1/lab-reports/upload', upload.single('report'), (req, res) => {
