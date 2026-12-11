@@ -96,18 +96,76 @@ app.get('/api/v1/prescriptions/view', (req, res) => {
 });
 
 // =========================================================================
-// FLAW 4: Unrestricted File Upload & Path Traversal (Member 3)
-// Exploit: Upload "shell.php" or filename "../../shell.jsp"
+// FIX 4: Secure File Upload & Path Traversal Defense (Member 3 - Diniy)
+// Controls: Memory buffer inspection, extension + MIME + PDF magic-byte
+//           validation, UUID renaming, path canonicalization, private vault
 // =========================================================================
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, 'public/uploads/'), // Public web root!
-  filename: (req, file, cb) => cb(null, file.originalname) // Trusts client filename!
-});
-const upload = multer({ storage });
+const VAULT_DIR = path.resolve(__dirname, 'private_vault');
+const LOG_DIR = path.resolve(__dirname, 'logs');
 
-app.post('/api/v1/lab-reports/upload', upload.single('report'), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
-  res.json({ message: 'File uploaded to public folder!', path: `/uploads/${req.file.originalname}` });
+// Ensure secure private storage & audit log folders exist (outside public/)
+fs.mkdirSync(VAULT_DIR, { recursive: true });
+fs.mkdirSync(LOG_DIR, { recursive: true });
+
+// Use memoryStorage so malicious files NEVER touch the disk before validation
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max limit (prevents DoS)
+  fileFilter: (req, file, cb) => {
+    // 1. Strip any directory traversal sequences (e.g. "../../shell.jsp")
+    const baseName = path.basename(file.originalname);
+    const ext = path.extname(baseName).toLowerCase();
+
+    // 2. Reject if original name attempted path traversal
+    if (file.originalname.includes('..') || file.originalname.includes('/') || file.originalname.includes('\\')) {
+      return cb(new Error('INVALID_FILE: Path traversal characters detected in filename.'));
+    }
+
+    // 3. Enforce strict PDF extension and MIME type whitelist
+    if (ext !== '.pdf' || file.mimetype !== 'application/pdf') {
+      return cb(new Error('INVALID_FILE: Only valid PDF lab reports are allowed.'));
+    }
+
+    cb(null, true);
+  }
+});
+
+app.post('/api/v1/lab-reports/upload', upload.single('report'), (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded.' });
+    }
+
+    // 4. Verify PDF Magic Bytes (%PDF- = hex 25 50 44 46 2D)
+    // Blocks renamed scripts like shell.php disguised as fake.pdf
+    const magicHeader = req.file.buffer.subarray(0, 5).toString('ascii');
+    if (magicHeader !== '%PDF-') {
+      return res.status(400).json({
+        error: 'Blocked: File content does not match a valid PDF signature.'
+      });
+    }
+
+    // 5. Generate unpredictable server-side UUID filename (never trust client name)
+    const safeFileId = crypto.randomUUID();
+    const safeFilename = `${safeFileId}.pdf`;
+
+    // 6. Path Canonicalization check to guarantee file stays inside private_vault
+    const destinationPath = path.resolve(VAULT_DIR, safeFilename);
+    if (!destinationPath.startsWith(VAULT_DIR + path.sep)) {
+      return res.status(403).json({ error: 'Blocked: Invalid storage path.' });
+    }
+
+    // 7. Write validated PDF outside the public web root
+    fs.writeFileSync(destinationPath, req.file.buffer, { flag: 'wx' });
+
+    // Return opaque file ID only (never expose server filesystem paths)
+    res.status(201).json({
+      message: 'Lab report securely validated and archived in private vault.',
+      fileId: safeFileId
+    });
+  } catch (err) {
+    next(err); // Forward unexpected errors to centralized error handler (Fix 5A)
+  }
 });
 
 // =========================================================================
@@ -120,12 +178,32 @@ app.post('/api/v1/external/pharmacy', (req, res) => {
 });
 
 // =========================================================================
-// FLAW 5A: Stack Trace Leaks (Member 3)
-// Exploit: Search "ERROR" in Clinical Search to dump raw stack trace
+// FIX 5A: Centralized Error Handler & Audit Logging (Member 3 - Diniy)
+// Controls: Suppresses raw stack traces/DB details; logs internally with ID
 // =========================================================================
 app.use((err, req, res, next) => {
-  // Dumps full stack trace to the user!
-  res.status(500).json({ error: err.message, stack: err.stack });
+  // Handle expected file upload validation errors cleanly (HTTP 400)
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ error: 'Upload rejected: File exceeds size limit or invalid upload field.' });
+  }
+  if (err.message && err.message.startsWith('INVALID_FILE:')) {
+    return res.status(400).json({ error: err.message.replace('INVALID_FILE: ', '') });
+  }
+
+  // Generate unique incident ID to correlate client report with server audit log
+  const referenceId = crypto.randomUUID();
+  const timestamp = new Date().toISOString();
+
+  // Log full diagnostic details strictly on the server side (Audit Trail)
+  const logEntry = `[${timestamp}] [ERROR_ID: ${referenceId}] ${req.method} ${req.originalUrl} - ${err.message}\n${err.stack}\n---\n`;
+  console.error(`[ERROR_ID: ${referenceId}] Internal server error on ${req.method} ${req.originalUrl}`);
+  fs.appendFile(path.join(LOG_DIR, 'error-audit.log'), logEntry, () => {});
+
+  // Return ONLY a generic error message to the client (zero stack trace leak)
+  res.status(500).json({
+    error: 'An unexpected internal error occurred. Please contact support with your reference ID.',
+    referenceId
+  });
 });
 
-app.listen(3000, () => console.log('Vulnerable HealthTech server running on http://localhost:3000'));
+app.listen(3000, () => console.log('Secure HealthTech server running on http://localhost:3000'));
