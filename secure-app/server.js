@@ -19,6 +19,27 @@ app.use(express.static('public'));
 // FLAW 6 (Part A): Permissive CORS allowing any malicious website
 app.use(cors({ origin: '*' }));
 
+// FIX 6 (Part B): JWT verification middleware for external pharmacy API
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error('Missing required environment variable: JWT_SECRET');
+}
+
+function authenticateJwt(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Missing or malformed Authorization header' });
+  }
+
+  const token = authHeader.slice(7).trim();
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    return next();
+  } catch (err) {
+    return res.status(401).json({ error: 'Invalid or expired JWT token' });
+  }
+}
+
 // Mock logged-in session middleware (simulates Patient ID 1002 logged in)
 app.use((req, res, next) => {
   req.user = { id: '1002', role: 'patient' };
@@ -114,9 +135,19 @@ app.post('/api/v1/lab-reports/upload', upload.single('report'), (req, res) => {
 // FLAW 6 (Part B): Unauthenticated External Pharmacy API (Member 4)
 // Exploit: Any external site can POST orders without a JWT token
 // =========================================================================
-app.post('/api/v1/external/pharmacy', (req, res) => {
-  // No JWT verification!
-  res.json({ status: 'Order fulfilled WITHOUT authentication', medication: req.body.medication, patientId: req.body.patientId });
+app.post('/api/v1/external/pharmacy', authenticateJwt, (req, res) => {
+  const { medication, patientId } = req.body;
+
+  if (!medication || !patientId) {
+    return res.status(400).json({ error: 'medication and patientId are required' });
+  }
+
+  return res.json({
+    status: 'Order fulfilled with authentication',
+    medication,
+    patientId,
+    requestedBy: req.user.sub || req.user.id || req.user.username,
+  });
 });
 
 // =========================================================================
