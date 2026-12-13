@@ -3,18 +3,15 @@ const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const dbConfig = require('./configdb');
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Ensure upload folder exists inside public web root (Dangerous!)
-const uploadDir = path.join(__dirname, 'public/uploads');
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-
-app.use('/uploads', express.static(uploadDir));
-app.use(express.static('public'));
+// Serve the hardened frontend dashboard from secure-app/public/index.html
+app.use(express.static(path.join(__dirname, 'public')));
 
 // FLAW 6 (Part A): Permissive CORS allowing any malicious website
 app.use(cors({ origin: '*' }));
@@ -32,11 +29,7 @@ const patientsDB = {
 };
 
 // =========================================================================
-// FLAW 1: BOLA / IDOR (Member 1)
-// Exploit: GET /api/v1/patients/1003/profile while logged in as 1002
-// =========================================================================
-// =========================================================================
-// FLAW 1 FIXED: BOLA / IDOR Mitigated with Strict RBAC & Ownership Check
+// FLAW 1 FIXED: BOLA / IDOR Mitigated with Strict RBAC & Ownership Check (Member 1)
 // =========================================================================
 app.get('/api/v1/patients/:id/profile', (req, res) => {
   const requestedPatientId = req.params.id;
@@ -54,15 +47,13 @@ app.get('/api/v1/patients/:id/profile', (req, res) => {
 });
 
 // =========================================================================
-// FLAW 2: Dynamic SQL Injection (Member 2)
-// Exploit: GET /api/v1/clinical/search?q=' OR '1'='1
+// FLAW 2: Dynamic SQL Injection (Member 2) + Flaw 5A Error Trigger
 // =========================================================================
 app.get('/api/v1/clinical/search', (req, res, next) => {
   try {
     const keyword = req.query.q || '';
-    // Simulated vulnerable dynamic SQL query string
     const query = "SELECT * FROM clinical_notes WHERE condition LIKE '%" + keyword + "%'";
-    
+
     // Trigger simulated DB error for Flaw 5A demo if user types 'ERROR'
     if (keyword.toUpperCase() === 'ERROR') {
       throw new Error(`PostgreSQL Syntax Error near "${keyword}" at ${__filename} using DB user ${dbConfig.user}`);
@@ -80,17 +71,14 @@ app.get('/api/v1/clinical/search', (req, res, next) => {
 
 // =========================================================================
 // FLAW 3: Stored XSS (Member 2)
-// Exploit: POST {"note": "<script>alert('XSS')</script>"}
 // =========================================================================
 let prescriptions = [{ id: 1, note: 'Take Paracetamol 500mg after meals.' }];
 app.post('/api/v1/prescriptions/notes', (req, res) => {
-  // No input sanitization or whitelisting
   prescriptions.push({ id: prescriptions.length + 1, note: req.body.note });
   res.json({ status: 'Saved', prescriptions });
 });
 
 app.get('/api/v1/prescriptions/view', (req, res) => {
-  // Renders raw HTML without output encoding!
   const html = prescriptions.map(p => `<li>${p.note}</li>`).join('');
   res.send(`<html><body><h2>Prescriptions</h2><ul>${html}</ul><a href="/">Back</a></body></html>`);
 });
@@ -170,10 +158,8 @@ app.post('/api/v1/lab-reports/upload', upload.single('report'), (req, res, next)
 
 // =========================================================================
 // FLAW 6 (Part B): Unauthenticated External Pharmacy API (Member 4)
-// Exploit: Any external site can POST orders without a JWT token
 // =========================================================================
 app.post('/api/v1/external/pharmacy', (req, res) => {
-  // No JWT verification!
   res.json({ status: 'Order fulfilled WITHOUT authentication', medication: req.body.medication, patientId: req.body.patientId });
 });
 
