@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="secure">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -63,7 +64,7 @@
       position: absolute;
       inset: 0;
       background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
       background-size: 28px 28px;
       pointer-events: none;
     }
@@ -142,9 +143,17 @@
     }
 
     @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 var(--accent-glow); }
-      70% { box-shadow: 0 0 0 8px rgba(0, 0, 0, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+      0% {
+        box-shadow: 0 0 0 0 var(--accent-glow);
+      }
+
+      70% {
+        box-shadow: 0 0 0 8px rgba(0, 0, 0, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+      }
     }
 
     .user-chip {
@@ -240,7 +249,9 @@
     }
 
     @media (max-width: 860px) {
-      .bento-grid { grid-template-columns: 1fr; }
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
@@ -375,7 +386,8 @@
       transition: all 0.15s ease;
     }
 
-    .dropzone:hover, .dropzone.dragover {
+    .dropzone:hover,
+    .dropzone.dragover {
       border-color: var(--accent);
       background: #f0fdfa;
     }
@@ -431,7 +443,9 @@
       white-space: nowrap;
     }
 
-    .btn:active { transform: translateY(1px); }
+    .btn:active {
+      transform: translateY(1px);
+    }
 
     .btn-accent {
       background: var(--accent);
@@ -514,15 +528,18 @@
     }
   </style>
 </head>
+
 <body>
   <!-- Top Command Header -->
   <header class="hero">
     <div class="hero-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="M9 12h6"/><path d="M12 9v6"/>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12h6" />
+            <path d="M12 9v6" />
           </svg>
         </div>
         <div>
@@ -565,8 +582,10 @@
           <div class="card-top">
             <div class="title-group">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
                 </svg>
               </div>
               <div>
@@ -577,7 +596,8 @@
             <span class="flaw-badge">Flaw 1 • BOLA / IDOR Fixed</span>
           </div>
           <p class="card-desc">
-            Strict ownership validation allows Patient 1002 to view their own record while blocking Patient 1003 with HTTP 403.
+            Strict ownership validation allows Patient 1002 to view their own record while blocking Patient 1003 with
+            HTTP 403.
           </p>
         </div>
         <div class="action-row">
@@ -592,8 +612,10 @@
           <div class="card-top">
             <div class="title-group">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
               </div>
               <div>
@@ -604,7 +626,8 @@
             <span class="flaw-badge">Flaw 2 (SQLi) & 5A (Stack Fixed)</span>
           </div>
           <p class="card-desc">
-            Blocks SQL injection payloads and returns a sanitized HTTP 500 reference ID without exposing internal stack traces.
+            Blocks SQL injection payloads and returns a sanitized HTTP 500 reference ID without exposing internal stack
+            traces.
           </p>
           <form class="action-row" action="/api/v1/clinical/search" method="GET" target="_blank">
             <div class="input-wrap">
@@ -627,8 +650,12 @@
           <div class="card-top">
             <div class="title-group">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
                 </svg>
               </div>
               <div>
@@ -650,16 +677,22 @@
           <div class="link-row">
             <a class="view-link" href="/api/v1/prescriptions/view" target="_blank">
               View Rendered Prescriptions
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
               </svg>
             </a>
           </div>
         </div>
         <div class="chip-bar">
           <span class="chip-label">Payloads:</span>
-          <button type="button" class="chip" onclick="fillField('noteInput', 'Take Paracetamol 500mg after meals.')">Valid Note</button>
-          <button type="button" class="chip" onclick="fillXss()"><script>alert('XSS')</script></button>
+          <button type="button" class="chip"
+            onclick="fillField('noteInput', 'Take Paracetamol 500mg after meals.')">Valid Note</button>
+          <button type="button" class="chip" onclick="fillXss()">
+            <script>alert('XSS')</script>
+          </button>
         </div>
       </section>
 
@@ -669,8 +702,11 @@
           <div class="card-top">
             <div class="title-group">
               <div class="icon-box">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
               </div>
               <div>
@@ -681,10 +717,12 @@
             <span class="flaw-badge">Flaw 4 • Secure Upload</span>
           </div>
           <p class="card-desc">
-            Blocks non-PDF files (such as <code>shell.php</code>), verifies <code>%PDF-</code> magic bytes, and archives valid reports in <code>private_vault/</code>.
+            Blocks non-PDF files (such as <code>shell.php</code>), verifies <code>%PDF-</code> magic bytes, and archives
+            valid reports in <code>private_vault/</code>.
           </p>
         </div>
-        <form class="action-row" action="/api/v1/lab-reports/upload" method="POST" enctype="multipart/form-data" target="_blank">
+        <form class="action-row" action="/api/v1/lab-reports/upload" method="POST" enctype="multipart/form-data"
+          target="_blank">
           <label class="dropzone" id="dropzone">
             <input id="reportInput" type="file" name="report" />
             <div class="file-info">
@@ -758,8 +796,8 @@
       e.preventDefault();
       const res = await fetch('/api/v1/prescriptions/notes', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ note: document.getElementById('noteInput').value })
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({note: document.getElementById('noteInput').value})
       });
       const data = await res.json();
       if (data.error) {
@@ -770,4 +808,5 @@
     };
   </script>
 </body>
+
 </html>
