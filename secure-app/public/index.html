@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HealthTech Global EHR — Security Overhaul Portal</title>
+  <title>HealthTech Global EHR (Secure Demo)</title>
   <style>
     :root {
-      --bg: #eef2f6;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-subtle: #f8fafc;
       --border: #e2e8f0;
@@ -14,7 +14,7 @@
       --text: #1e293b;
       --muted: #64748b;
 
-      /* Default: Secure Teal/Emerald Theme */
+      /* Teal Secure Theme */
       --hero-bg: radial-gradient(circle at top right, #115e59 0%, #0f172a 60%, #090d16 100%);
       --accent: #0d9488;
       --accent-hover: #0f766e;
@@ -33,20 +33,6 @@
       --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.08);
     }
 
-    /* Switch line 2 to data-theme="vulnerable" to use this exact UI in crimson for vulnerable-app */
-    html[data-theme="vulnerable"] {
-      --hero-bg: radial-gradient(circle at top right, #881337 0%, #18181b 60%, #09090b 100%);
-      --accent: #dc2626;
-      --accent-hover: #b91c1c;
-      --accent-soft: #fee2e2;
-      --accent-text: #b91c1c;
-      --accent-glow: rgba(239, 68, 68, 0.25);
-      --pill-bg: rgba(239, 68, 68, 0.2);
-      --pill-border: rgba(252, 165, 165, 0.45);
-      --pill-text: #fca5a5;
-      --dot: #f87171;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -63,7 +49,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Hero Header */
+    /* Top Hero Header */
     .hero {
       background: var(--hero-bg);
       color: #ffffff;
@@ -120,7 +106,7 @@
 
     .brand p {
       font-size: 0.85rem;
-      color: #cbd5e1;
+      color: #ccfbf1;
       margin-top: 2px;
     }
 
@@ -186,7 +172,7 @@
       place-items: center;
     }
 
-    /* Main Container overlapping Hero */
+    /* Main Layout */
     .main-wrap {
       max-width: 1180px;
       width: 100%;
@@ -197,10 +183,10 @@
       flex: 1;
     }
 
-    /* Security Telemetry Strip */
+    /* Security Controls Strip */
     .telemetry-bar {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid #99f6e4;
       border-radius: 14px;
       padding: 12px 20px;
       margin-bottom: 22px;
@@ -217,7 +203,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      color: var(--muted);
+      color: var(--accent-text);
     }
 
     .controls-list {
@@ -234,9 +220,9 @@
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 8px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
     }
 
     .control-pill span {
@@ -283,7 +269,7 @@
 
     .card:hover {
       transform: translateY(-3px);
-      border-color: #cbd5e1;
+      border-color: #99f6e4;
       box-shadow: 0 18px 34px -8px rgba(15, 23, 42, 0.12);
     }
 
@@ -342,7 +328,7 @@
       margin-bottom: 18px;
     }
 
-    /* Form Controls */
+    /* Inputs & Buttons */
     .action-row {
       display: flex;
       flex-wrap: wrap;
@@ -353,7 +339,6 @@
     .input-wrap {
       flex: 1;
       min-width: 210px;
-      position: relative;
     }
 
     input[type="text"] {
@@ -392,7 +377,7 @@
 
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--accent);
-      background: var(--accent-soft);
+      background: #f0fdfa;
     }
 
     .dropzone input[type="file"] {
@@ -430,7 +415,6 @@
       flex-shrink: 0;
     }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -469,17 +453,6 @@
       background: var(--danger-soft);
     }
 
-    .btn-ghost {
-      background: var(--surface-subtle);
-      color: var(--navy);
-      border: 1.5px solid #cbd5e1;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--accent);
-      background: #ffffff;
-    }
-
     /* Quick-Fill Chips */
     .chip-bar {
       display: flex;
@@ -502,9 +475,9 @@
       font-size: 0.75rem;
       padding: 4px 10px;
       border-radius: 999px;
-      background: var(--surface-subtle);
-      color: #334155;
-      border: 1px solid #cbd5e1;
+      background: #f0fdfa;
+      color: #115e59;
+      border: 1px solid #99f6e4;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -554,14 +527,14 @@
         </div>
         <div>
           <h1>HealthTech Global Portal</h1>
-          <p>Electronic Health Records & Clinical Diagnostics Platform</p>
+          <p>Electronic Health Records & Clinical Diagnostics (Hardened Environment)</p>
         </div>
       </div>
 
       <div class="session-cluster">
-        <div class="env-badge" id="envBadge">
+        <div class="env-badge">
           <span class="pulse"></span>
-          <span id="envText">Hardened Environment</span>
+          <span>Hardened Environment</span>
         </div>
         <div class="user-chip">
           <span class="avatar">AZ</span>
@@ -574,7 +547,7 @@
   <main class="main-wrap">
     <!-- Active Security Posture Strip -->
     <div class="telemetry-bar">
-      <span class="telemetry-title">Active Security Modules</span>
+      <span class="telemetry-title">Active Defenses ("After" State)</span>
       <div class="controls-list">
         <span class="control-pill"><span></span>RBAC Ownership</span>
         <span class="control-pill"><span></span>Parameterized SQL</span>
@@ -584,9 +557,9 @@
       </div>
     </div>
 
-    <!-- 2x2 Interactive Bento Grid -->
+    <!-- 2x2 Bento Grid -->
     <div class="bento-grid">
-      <!-- 1. View Patient Profile -->
+      <!-- 1. View Patient Profile (Flaw 1: BOLA/IDOR Fixed) -->
       <section class="card">
         <div>
           <div class="card-top">
@@ -601,10 +574,10 @@
                 <div class="endpoint-tag">GET /api/v1/patients/:id/profile</div>
               </div>
             </div>
-            <span class="flaw-badge">Flaw 1 • BOLA / IDOR</span>
+            <span class="flaw-badge">Flaw 1 • BOLA / IDOR Fixed</span>
           </div>
           <p class="card-desc">
-            Verify object-level authorization between your own EHR record (Patient 1002) and another patient's confidential profile (Patient 1003).
+            Strict ownership validation allows Patient 1002 to view their own record while blocking Patient 1003 with HTTP 403.
           </p>
         </div>
         <div class="action-row">
@@ -613,7 +586,7 @@
         </div>
       </section>
 
-      <!-- 2. Clinical Search -->
+      <!-- 2. Clinical Search (Flaw 2: SQLi & Flaw 5A: Stack Leak Fixed) -->
       <section class="card">
         <div>
           <div class="card-top">
@@ -628,10 +601,10 @@
                 <div class="endpoint-tag">GET /api/v1/clinical/search</div>
               </div>
             </div>
-            <span class="flaw-badge">Flaw 2 (SQLi) & 5A (Stack)</span>
+            <span class="flaw-badge">Flaw 2 (SQLi) & 5A (Stack Fixed)</span>
           </div>
           <p class="card-desc">
-            Query clinical diagnosis notes and test SQL injection blocking alongside sanitized HTTP 500 error handling.
+            Blocks SQL injection payloads and returns a sanitized HTTP 500 reference ID without exposing internal stack traces.
           </p>
           <form class="action-row" action="/api/v1/clinical/search" method="GET" target="_blank">
             <div class="input-wrap">
@@ -648,7 +621,7 @@
         </div>
       </section>
 
-      <!-- 3. Add Prescription Note -->
+      <!-- 3. Add Prescription Note (Flaw 3: Stored XSS Fixed) -->
       <section class="card">
         <div>
           <div class="card-top">
@@ -663,10 +636,10 @@
                 <div class="endpoint-tag">POST /api/v1/prescriptions/notes</div>
               </div>
             </div>
-            <span class="flaw-badge">Flaw 3 • Stored XSS</span>
+            <span class="flaw-badge">Flaw 3 • Stored XSS Fixed</span>
           </div>
           <p class="card-desc">
-            Submit clinical prescription instructions and verify input whitelisting, HTML output encoding, and Content-Security-Policy enforcement.
+            Rejects malicious script tags on input, encodes HTML output, and enforces Content-Security-Policy headers.
           </p>
           <form id="xssForm" class="action-row">
             <div class="input-wrap">
@@ -690,7 +663,7 @@
         </div>
       </section>
 
-      <!-- 4. Upload Lab Report -->
+      <!-- 4. Upload Lab Report (Flaw 4: Secure File Upload) -->
       <section class="card">
         <div>
           <div class="card-top">
@@ -705,17 +678,17 @@
                 <div class="endpoint-tag">POST /api/v1/lab-reports/upload</div>
               </div>
             </div>
-            <span class="flaw-badge">Flaw 4 • File Upload</span>
+            <span class="flaw-badge">Flaw 4 • Secure Upload</span>
           </div>
           <p class="card-desc">
-            Upload diagnostic lab reports and verify <code>%PDF-</code> magic-byte inspection, UUID renaming, and non-public vault storage.
+            Blocks non-PDF files (such as <code>shell.php</code>), verifies <code>%PDF-</code> magic bytes, and archives valid reports in <code>private_vault/</code>.
           </p>
         </div>
         <form class="action-row" action="/api/v1/lab-reports/upload" method="POST" enctype="multipart/form-data" target="_blank">
           <label class="dropzone" id="dropzone">
             <input id="reportInput" type="file" name="report" />
             <div class="file-info">
-              <span class="file-name" id="fileName">Choose diagnostic file or drop here...</span>
+              <span class="file-name" id="fileName">Choose diagnostic PDF or drop here...</span>
               <span class="file-hint" id="fileHint">Max 5 MB • Validated via %PDF- magic bytes</span>
             </div>
             <span class="file-type-pill" id="fileExt">NO FILE</span>
@@ -727,15 +700,10 @@
   </main>
 
   <footer>
-    TTTN3133 Secure Programming • Group Kawan2 Soman (UKM FTSM) • HealthTech Global Telehealth Overhaul
+    TTTN3133 Secure Programming • Group Kawan2 Soman (UKM FTSM) • HealthTech Global Secure Demo
   </footer>
 
   <script>
-    // Sync header badge if switched to vulnerable theme
-    if (document.documentElement.getAttribute('data-theme') === 'vulnerable') {
-      document.getElementById('envText').textContent = 'Vulnerable Baseline';
-    }
-
     function fillField(id, value) {
       const input = document.getElementById(id);
       input.value = value;
@@ -746,7 +714,7 @@
       fillField('noteInput', '<scr' + 'ipt>alert(\'XSS\')<\/scr' + 'ipt>');
     }
 
-    // Live file dropzone preview
+    // Interactive file dropzone preview
     const dropzone = document.getElementById('dropzone');
     const reportInput = document.getElementById('reportInput');
     const fileName = document.getElementById('fileName');
@@ -785,15 +753,20 @@
       }
     });
 
-    // Original XSS test submission logic preserved
+    // Prescription submission handler
     document.getElementById('xssForm').onsubmit = async (e) => {
       e.preventDefault();
-      await fetch('/api/v1/prescriptions/notes', {
+      const res = await fetch('/api/v1/prescriptions/notes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ note: document.getElementById('noteInput').value })
       });
-      alert('Saved! Click "View Rendered Prescriptions" to trigger XSS.');
+      const data = await res.json();
+      if (data.error) {
+        alert('Blocked: ' + data.error);
+      } else {
+        alert('Saved! Click "View Rendered Prescriptions" to verify.');
+      }
     };
   </script>
 </body>
