@@ -3,375 +3,452 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HealthTech Global EHR — Vulnerable Baseline Demo</title>
+  <title>HealthTech Global EHR — Secure Portal</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
       --border: #e2e8f0;
       --navy: #0f172a;
-      --crimson: #b91c1c;
-      --crimson-dark: #991b1b;
-      --crimson-soft: #fee2e2;
-      --amber-bg: #fef3c7;
-      --amber-border: #fde68a;
-      --amber-text: #92400e;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-light: #ccfbf1;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
       --text: #1e293b;
       --muted: #64748b;
-      --radius: 12px;
-      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Top Bar — Crimson Vulnerable Theme */
-    header {
-      background: linear-gradient(135deg, #18181b 0%, #7f1d1d 100%);
+    /* Top Clinical Header */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
       color: #ffffff;
-      padding: 18px 28px;
-      box-shadow: 0 4px 16px rgba(127, 29, 29, 0.25);
+      padding: 18px 32px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
     }
 
-    .header-inner {
-      max-width: 1240px;
+    .topbar-inner {
+      max-width: 1140px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: rgba(239, 68, 68, 0.22);
-      border: 1px solid rgba(248, 113, 113, 0.55);
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(20, 184, 166, 0.22);
+      border: 1px solid rgba(94, 234, 212, 0.45);
       display: grid;
       place-items: center;
+      font-size: 20px;
       font-weight: 800;
-      font-size: 18px;
-      color: #fca5a5;
+      color: #5eead4;
     }
 
-    .brand h1 { font-size: 1.2rem; font-weight: 700; }
-    .brand p { font-size: 0.82rem; color: #fecaca; }
-
-    .header-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .mode-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(239, 68, 68, 0.25);
-      border: 1px solid rgba(252, 165, 165, 0.45);
-      color: #fecaca;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+    .brand h1 {
+      font-size: 1.25rem;
       font-weight: 700;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.2px;
     }
 
-    .session-pill {
+    .brand p {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .user-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f87171;
-      box-shadow: 0 0 8px #ef4444;
-    }
-
-    /* Warning Banner */
-    .warning-bar {
-      background: var(--amber-bg);
-      border-bottom: 1px solid var(--amber-border);
-      color: var(--amber-text);
-      font-size: 0.84rem;
-      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 8px 16px;
-      font-weight: 500;
+      border-radius: 999px;
+      font-size: 0.86rem;
     }
 
-    /* Main Grid */
-    main {
-      max-width: 1240px;
-      margin: 22px auto;
-      padding: 0 20px 40px;
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      box-shadow: 0 0 8px #2dd4bf;
+    }
+
+    /* Main 2x2 Dashboard Grid */
+    .container {
+      max-width: 1140px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    .grid {
       display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 20px;
-      align-items: start;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
     }
 
-    @media (max-width: 960px) {
-      main { grid-template-columns: 1fr; }
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
+    @media (max-width: 840px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--crimson);
-      border-radius: var(--radius);
-      padding: 20px;
+      border-top: 4px solid var(--teal);
+      border-radius: 14px;
+      padding: 24px;
       box-shadow: var(--shadow);
-    }
-
-    .card-head {
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .card h2 { font-size: 1.02rem; color: var(--navy); }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.09);
+    }
 
-    .tag {
-      font-size: 0.72rem;
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 1.06rem;
       font-weight: 700;
-      padding: 3px 9px;
+      color: var(--navy);
+    }
+
+    .flaw-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: var(--crimson-soft);
-      color: var(--crimson-dark);
+      background: var(--teal-light);
+      color: var(--teal-dark);
       white-space: nowrap;
     }
 
-    .desc {
-      font-size: 0.85rem;
+    .card-desc {
+      font-size: 0.86rem;
       color: var(--muted);
-      margin-bottom: 14px;
+      line-height: 1.5;
+      margin-bottom: 18px;
     }
 
-    .row {
+    .form-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
     }
 
-    input[type="text"], input[type="file"] {
+    input[type="text"] {
       flex: 1;
-      min-width: 200px;
-      padding: 10px 12px;
+      min-width: 210px;
+      padding: 11px 14px;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 0.9rem;
       background: #f8fafc;
       color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input[type="text"]:focus {
       outline: none;
-      border-color: var(--crimson);
+      border-color: var(--teal);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
     }
 
-    button, .btn-link {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
+    /* Custom Styled File Picker */
+    .file-box {
+      flex: 1;
+      min-width: 220px;
+      border: 1.5px dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .file-box:hover {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+
+    /* Buttons & Action Links */
+    .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      padding: 11px 18px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    button:active, .btn-link:active { transform: translateY(1px); }
+    .btn:active {
+      transform: translateY(1px);
+    }
 
-    .btn-vuln { background: var(--crimson); color: #ffffff; }
-    .btn-vuln:hover { background: var(--crimson-dark); }
+    .btn-primary {
+      background: var(--teal);
+      color: #ffffff;
+    }
 
-    .btn-dark { background: #1e293b; color: #ffffff; }
-    .btn-dark:hover { background: #0f172a; }
+    .btn-primary:hover {
+      background: var(--teal-dark);
+    }
 
-    .btn-outline {
-      background: #ffffff;
+    .btn-secondary {
+      background: #f1f5f9;
       color: var(--navy);
       border: 1px solid #cbd5e1;
     }
-    .btn-outline:hover { background: #f8fafc; border-color: var(--crimson); }
 
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-danger-outline {
+      background: #fff1f2;
+      color: var(--danger);
+      border: 1px solid #fecdd3;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-light);
+    }
+
+    /* Quick-Fill Demo Chips */
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
+      align-items: center;
+      gap: 7px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .chips-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .chip {
       font-size: 0.76rem;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #fff1f2;
-      color: #9f1239;
-      border: 1px solid #fecdd3;
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
       cursor: pointer;
-    }
-    .chip:hover { background: #ffe4e6; }
-
-    /* Live Exploit Output Console */
-    .console-card {
-      position: sticky;
-      top: 20px;
-      background: #0f172a;
-      color: #e2e8f0;
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
-      border-top: 4px solid #ef4444;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .console-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
+    .chip:hover {
+      background: var(--teal-light);
+      border-color: var(--teal);
+      color: var(--teal-dark);
     }
 
-    .console-head h2 { font-size: 1rem; color: #f8fafc; }
-
-    .status-badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #334155;
-      color: #e2e8f0;
-    }
-    .status-exposed { background: #fee2e2; color: #991b1b; }
-    .status-info { background: #dbeafe; color: #1e40af; }
-
-    .endpoint-bar {
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.78rem;
-      background: #1e293b;
-      color: #fca5a5;
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      word-break: break-all;
-    }
-
-    pre {
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.81rem;
-      background: #020617;
-      color: #f1f5f9;
-      padding: 14px;
-      border-radius: 8px;
-      min-height: 170px;
-      max-height: 300px;
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-word;
-      border: 1px solid #1e293b;
-    }
-
-    .extra-box {
+    .sub-action {
       margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      font-size: 0.8rem;
-      color: #fecaca;
-      display: none;
     }
 
-    .extra-box a {
-      color: #fde047;
-      font-weight: 700;
+    .text-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+      text-decoration: none;
+    }
+
+    .text-link:hover {
       text-decoration: underline;
     }
 
-    .stack-preview {
-      margin-top: 8px;
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.74rem;
-      color: #fca5a5;
-      white-space: pre-wrap;
-      max-height: 140px;
-      overflow: auto;
-    }
-
-    .history-title {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: #94a3b8;
-      margin: 16px 0 8px;
-    }
-
-    .history-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 140px;
-      overflow-y: auto;
-    }
-
-    .history-list li {
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.75rem;
-      background: #1e293b;
-      padding: 6px 10px;
-      border-radius: 6px;
-      color: #cbd5e1;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-icon">!</div>
+        <div class="logo-badge">H+</div>
         <div>
-          <h1>HealthTech Global EHR Portal</h1>
-          <p>TTTN3133 Secure Programming — Vulnerable Baseline (Before Patching)</p
+          <h1>HealthTech Global Portal</h1>
+          <p>Electronic Health Records & Clinical Diagnostics System</p>
+        </div>
+      </div>
+      <div class="user-badge">
+        <span class="status-dot"></span>
+        <span>Logged in as <strong>Patient ID: 1002</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- 1. View Patient Profile -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2 class="card-title">1. View Patient Profile</h2>
+            <span class="flaw-pill">Flaw 1: BOLA / IDOR</span>
+          </div>
+          <p class="card-desc">
+            Inspect patient profile records and verify Role-Based Access Control (RBAC) ownership enforcement.
+          </p>
+        </div>
+        <div class="form-row">
+          <a class="btn btn-primary" href="/api/v1/patients/1002/profile" target="_blank">My Profile (1002)</a>
+          <a class="btn btn-danger-outline" href="/api/v1/patients/1003/profile" target="_blank">Victim Profile (1003)</a>
+        </div>
+      </section>
+
+      <!-- 2. Clinical Search -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2 class="card-title">2. Clinical Search</h2>
+            <span class="flaw-pill">Flaw 2: SQLi & Flaw 5A: Stack Leak</span>
+          </div>
+          <p class="card-desc">
+            Query clinical records and verify parameterized SQL defense alongside sanitized error handling.
+          </p>
+          <form class="form-row" action="/api/v1/clinical/search" method="GET" target="_blank">
+            <input id="searchInput" name="q" type="text" placeholder="Try: ' OR '1'='1  or  ERROR" />
+            <button class="btn btn-primary" type="submit">Search</button>
+          </form>
+        </div>
+        <div class="chips">
+          <span class="chips-label">Quick fill:</span>
+          <button type="button" class="chip" onclick="fillField('searchInput', 'Asthma')">Asthma</button>
+          <button type="button" class="chip" onclick="fillField('searchInput', `' OR '1'='1`)">' OR '1'='1</button>
+          <button type="button" class="chip" onclick="fillField('searchInput', 'ERROR')">ERROR</button>
+        </div>
+      </section>
+
+      <!-- 3. Add Prescription Note -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2 class="card-title">3. Add Prescription Note</h2>
+            <span class="flaw-pill">Flaw 3: Stored XSS</span>
+          </div>
+          <p class="card-desc">
+            Submit patient prescription notes and verify input sanitization, output encoding, and CSP headers.
+          </p>
+          <form id="xssForm" class="form-row">
+            <input id="noteInput" type="text" placeholder="Try: <script>alert('XSS')</script>" />
+            <button class="btn btn-primary" type="submit">Save Note</button>
+          </form>
+          <div class="sub-action">
+            <a class="text-link" href="/api/v1/prescriptions/view" target="_blank">View Rendered Prescriptions →</a>
+          </div>
+        </div>
+        <div class="chips">
+          <span class="chips-label">Quick fill:</span>
+          <button type="button" class="chip" onclick="fillField('noteInput', 'Take Paracetamol 500mg after meals.')">Valid Note</button>
+          <button type="button" class="chip" onclick="fillXss()">XSS Script</button>
+        </div>
+      </section>
+
+      <!-- 4. Upload Lab Report -->
+      <section class="card">
+        <div>
+          <div class="card-header">
+            <h2 class="card-title">4. Upload Lab Report</h2>
+            <span class="flaw-pill">Flaw 4: File Upload</span>
+          </div>
+          <p class="card-desc">
+            Upload diagnostic lab reports and verify PDF magic-byte validation, UUID renaming, and private vault storage.
+          </p>
+        </div>
+        <form class="form-row" action="/api/v1/lab-reports/upload" method="POST" enctype="multipart/form-data" target="_blank">
+          <input class="file-box" type="file" name="report" />
+          <button class="btn btn-primary" type="submit">Upload</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    TTTN3133 Secure Programming • Group Kawan2 Soman • HealthTech Global Telehealth Overhaul
+  </footer>
+
+  <script>
+    function fillField(id, value) {
+      const input = document.getElementById(id);
+      input.value = value;
+      input.focus();
+    }
+
+    function fillXss() {
+      fillField('noteInput', '<scr' + 'ipt>alert(\'XSS\')</scr' + 'ipt>');
+    }
+
+    document.getElementById('xssForm').onsubmit = async (e) => {
+      e.preventDefault();
+      await fetch('/api/v1/prescriptions/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ note: document.getElementById('noteInput').value })
+      });
+      alert('Saved! Click "View Rendered Prescriptions" to trigger XSS.');
+    };
+  </script>
+</body>
+</html>
