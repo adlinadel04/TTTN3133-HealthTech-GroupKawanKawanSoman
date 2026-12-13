@@ -1,33 +1,754 @@
 <!DOCTYPE html>
-<html>
-<head><title>HealthTech Global EHR (Vulnerable Demo)</title></head>
-<body style="font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto;">
-  <h1>HealthTech Global Portal (Logged in as Patient ID: 1002)</h1>
-  
-  <h3>1. View Patient Profile (Flaw 1: BOLA/IDOR Test)</h3>
-  <a href="/api/v1/patients/1002/profile" target="_blank">My Profile (1002)</a> | 
-  <a href="/api/v1/patients/1003/profile" target="_blank">Victim Profile (1003)</a>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthTech Global EHR (Vulnerable Demo)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --navy: #0f172a;
+      --text: #1e293b;
+      --muted: #64748b;
 
-  <h3>2. Clinical Search (Flaw 2: SQLi & Flaw 5A: Stack Leak Test)</h3>
-  <form action="/api/v1/clinical/search" method="GET" target="_blank">
-    <input name="q" placeholder="Try: ' OR '1'='1  or  ERROR" size="35">
-    <button type="submit">Search</button>
-  </form>
+      /* Crimson Vulnerable Theme */
+      --hero-bg: radial-gradient(circle at top right, #881337 0%, #18181b 60%, #09090b 100%);
+      --accent: #dc2626;
+      --accent-hover: #b91c1c;
+      --accent-soft: #fee2e2;
+      --accent-text: #b91c1c;
+      --accent-glow: rgba(239, 68, 68, 0.28);
+      --pill-bg: rgba(239, 68, 68, 0.2);
+      --pill-border: rgba(252, 165, 165, 0.45);
+      --pill-text: #fca5a5;
+      --dot: #f87171;
 
-  <h3>3. Add Prescription Note (Flaw 3: Stored XSS Test)</h3>
-  <form id="xssForm">
-    <input id="noteInput" placeholder="Try: <script>alert('XSS')</script>" size="40">
-    <button type="submit">Save Note</button>
-  </form>
-  <p><a href="/api/v1/prescriptions/view" target="_blank">View Rendered Prescriptions</a></p>
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.08);
+    }
 
-  <h3>4. Upload Lab Report (Flaw 4: Unrestricted File Upload Test)</h3>
-  <form action="/api/v1/lab-reports/upload" method="POST" enctype="multipart/form-data" target="_blank">
-    <input type="file" name="report">
-    <button type="submit">Upload</button>
-  </form>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Hero Header */
+    .hero {
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 24px 32px 54px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      display: grid;
+      place-items: center;
+      color: var(--pill-text);
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: #fecaca;
+      margin-top: 2px;
+    }
+
+    .session-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .env-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--pill-text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dot);
+      box-shadow: 0 0 0 0 var(--accent-glow);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+      70% { box-shadow: 0 0 0 8px rgba(0, 0, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      font-size: 0.85rem;
+      color: #f1f5f9;
+    }
+
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      max-width: 1180px;
+      width: 100%;
+      margin: -30px auto 32px;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+      flex: 1;
+    }
+
+    /* Warning Strip */
+    .telemetry-bar {
+      background: var(--surface);
+      border: 1px solid #fecaca;
+      border-radius: 14px;
+      padding: 12px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .telemetry-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent-text);
+    }
+
+    .controls-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .control-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #9f1239;
+    }
+
+    .control-pill span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* 2x2 Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    @media (max-width: 860px) {
+      .bento-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #fecaca;
+      box-shadow: 0 18px 34px -8px rgba(15, 23, 42, 0.12);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .endpoint-tag {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .flaw-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    /* Inputs & Buttons */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .input-wrap {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: var(--surface-subtle);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    /* Interactive File Dropzone */
+    .dropzone {
+      flex: 1;
+      min-width: 230px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: #fff1f2;
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .file-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .file-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .file-type-pill {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-dark {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+
+    /* Quick-Fill Chips */
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .chip-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .chip {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff1f2;
+      color: #9f1239;
+      border: 1px solid #fecdd3;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .link-row {
+      margin-top: 12px;
+    }
+
+    .view-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      text-decoration: none;
+    }
+
+    .view-link:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 16px 24px 26px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Command Header -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <h1>HealthTech Global Portal</h1>
+          <p>Electronic Health Records & Clinical Diagnostics (Unpatched Baseline)</p>
+        </div>
+      </div>
+
+      <div class="session-cluster">
+        <div class="env-badge">
+          <span class="pulse"></span>
+          <span>Vulnerable Baseline</span>
+        </div>
+        <div class="user-chip">
+          <span class="avatar">AZ</span>
+          <span>Logged in as <strong>Patient ID: 1002</strong></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Vulnerability Exposure Strip -->
+    <div class="telemetry-bar">
+      <span class="telemetry-title">Active Exploits ("Before" State)</span>
+      <div class="controls-list">
+        <span class="control-pill"><span></span>Missing RBAC</span>
+        <span class="control-pill"><span></span>Raw SQL Concatenation</span>
+        <span class="control-pill"><span></span>Unescaped HTML Output</span>
+        <span class="control-pill"><span></span>Unrestricted Public Upload</span>
+        <span class="control-pill"><span></span>Raw Stack Trace Leak</span>
+      </div>
+    </div>
+
+    <!-- 2x2 Bento Grid -->
+    <div class="bento-grid">
+      <!-- 1. View Patient Profile (Flaw 1: BOLA/IDOR Test) -->
+      <section class="card">
+        <div>
+          <div class="card-top">
+            <div class="title-group">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <h2>1. View Patient Profile</h2>
+                <div class="endpoint-tag">GET /api/v1/patients/:id/profile</div>
+              </div>
+            </div>
+            <span class="flaw-badge">Flaw 1 • BOLA / IDOR Test</span>
+          </div>
+          <p class="card-desc">
+            Missing ownership validation lets Patient 1002 access Patient 1003's confidential medical diagnosis.
+          </p>
+        </div>
+        <div class="action-row">
+          <a class="btn btn-dark" href="/api/v1/patients/1002/profile" target="_blank">My Profile (1002)</a>
+          <a class="btn btn-accent" href="/api/v1/patients/1003/profile" target="_blank">Victim Profile (1003)</a>
+        </div>
+      </section>
+
+      <!-- 2. Clinical Search (Flaw 2: SQLi & Flaw 5A: Stack Leak Test) -->
+      <section class="card">
+        <div>
+          <div class="card-top">
+            <div class="title-group">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+              </div>
+              <div>
+                <h2>2. Clinical Search</h2>
+                <div class="endpoint-tag">GET /api/v1/clinical/search</div>
+              </div>
+            </div>
+            <span class="flaw-badge">Flaw 2 (SQLi) & 5A (Stack Leak)</span>
+          </div>
+          <p class="card-desc">
+            Concatenates raw input into SQL and exposes full internal stack traces on unhandled exceptions.
+          </p>
+          <form class="action-row" action="/api/v1/clinical/search" method="GET" target="_blank">
+            <div class="input-wrap">
+              <input id="searchInput" name="q" type="text" placeholder="Try: ' OR '1'='1  or  ERROR" />
+            </div>
+            <button class="btn btn-accent" type="submit">Search</button>
+          </form>
+        </div>
+        <div class="chip-bar">
+          <span class="chip-label">Payloads:</span>
+          <button type="button" class="chip" onclick="fillField('searchInput', 'Asthma')">Asthma</button>
+          <button type="button" class="chip" onclick="fillField('searchInput', `' OR '1'='1`)">' OR '1'='1</button>
+          <button type="button" class="chip" onclick="fillField('searchInput', 'ERROR')">ERROR</button>
+        </div>
+      </section>
+
+      <!-- 3. Add Prescription Note (Flaw 3: Stored XSS Test) -->
+      <section class="card">
+        <div>
+          <div class="card-top">
+            <div class="title-group">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </div>
+              <div>
+                <h2>3. Add Prescription Note</h2>
+                <div class="endpoint-tag">POST /api/v1/prescriptions/notes</div>
+              </div>
+            </div>
+            <span class="flaw-badge">Flaw 3 • Stored XSS Test</span>
+          </div>
+          <p class="card-desc">
+            Stores raw HTML tags without sanitization and renders executable scripts inside the prescriptions view.
+          </p>
+          <form id="xssForm" class="action-row">
+            <div class="input-wrap">
+              <input id="noteInput" type="text" placeholder="Try: <script>alert('XSS')</script>" />
+            </div>
+            <button class="btn btn-accent" type="submit">Save Note</button>
+          </form>
+          <div class="link-row">
+            <a class="view-link" href="/api/v1/prescriptions/view" target="_blank">
+              View Rendered Prescriptions
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+        <div class="chip-bar">
+          <span class="chip-label">Payloads:</span>
+          <button type="button" class="chip" onclick="fillXss()"><script>alert('XSS')</script></button>
+        </div>
+      </section>
+
+      <!-- 4. Upload Lab Report (Flaw 4: Unrestricted File Upload Test) -->
+      <section class="card">
+        <div>
+          <div class="card-top">
+            <div class="title-group">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <div>
+                <h2>4. Upload Lab Report</h2>
+                <div class="endpoint-tag">POST /api/v1/lab-reports/upload</div>
+              </div>
+            </div>
+            <span class="flaw-badge">Flaw 4 • Unrestricted Upload</span>
+          </div>
+          <p class="card-desc">
+            Accepts arbitrary files (such as <code>shell.php</code>) and writes them straight into <code>public/uploads/</code>.
+          </p>
+        </div>
+        <form class="action-row" action="/api/v1/lab-reports/upload" method="POST" enctype="multipart/form-data" target="_blank">
+          <label class="dropzone" id="dropzone">
+            <input id="reportInput" type="file" name="report" />
+            <div class="file-info">
+              <span class="file-name" id="fileName">Choose file to upload (e.g. shell.php)...</span>
+              <span class="file-hint" id="fileHint">No extension, MIME, or magic-byte check</span>
+            </div>
+            <span class="file-type-pill" id="fileExt">NO FILE</span>
+          </label>
+          <button class="btn btn-accent" type="submit">Upload</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    TTTN3133 Secure Programming • Group Kawan2 Soman (UKM FTSM) • HealthTech Global Vulnerable Demo
+  </footer>
 
   <script>
+    function fillField(id, value) {
+      const input = document.getElementById(id);
+      input.value = value;
+      input.focus();
+    }
+
+    function fillXss() {
+      fillField('noteInput', '<scr' + 'ipt>alert(\'XSS\')<\/scr' + 'ipt>');
+    }
+
+    // Interactive file dropzone preview
+    const dropzone = document.getElementById('dropzone');
+    const reportInput = document.getElementById('reportInput');
+    const fileName = document.getElementById('fileName');
+    const fileHint = document.getElementById('fileHint');
+    const fileExt = document.getElementById('fileExt');
+
+    function updateFilePreview(file) {
+      if (!file) return;
+      fileName.textContent = file.name;
+      const kb = (file.size / 1024).toFixed(1);
+      fileHint.textContent = `${kb} KB • Ready to upload`;
+      const parts = file.name.split('.');
+      fileExt.textContent = parts.length > 1 ? '.' + parts.pop().toUpperCase() : 'FILE';
+    }
+
+    reportInput.addEventListener('change', (e) => updateFilePreview(e.target.files[0]));
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+      });
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files.length) {
+        reportInput.files = e.dataTransfer.files;
+        updateFilePreview(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Original XSS submission handler preserved
     document.getElementById('xssForm').onsubmit = async (e) => {
       e.preventDefault();
       await fetch('/api/v1/prescriptions/notes', {
