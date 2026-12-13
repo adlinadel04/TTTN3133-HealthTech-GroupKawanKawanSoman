@@ -1,42 +1,377 @@
 <!DOCTYPE html>
-<html>
-<head><title>HealthTech Global EHR (Vulnerable Demo)</title></head>
-<body style="font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto;">
-  <h1>HealthTech Global Portal (Logged in as Patient ID: 1002)</h1>
-  
-  <h3>1. View Patient Profile (Flaw 1: BOLA/IDOR Test)</h3>
-  <a href="/api/v1/patients/1002/profile" target="_blank">My Profile (1002)</a> | 
-  <a href="/api/v1/patients/1003/profile" target="_blank">Victim Profile (1003)</a>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthTech Global EHR — Vulnerable Baseline Demo</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --navy: #0f172a;
+      --crimson: #b91c1c;
+      --crimson-dark: #991b1b;
+      --crimson-soft: #fee2e2;
+      --amber-bg: #fef3c7;
+      --amber-border: #fde68a;
+      --amber-text: #92400e;
+      --text: #1e293b;
+      --muted: #64748b;
+      --radius: 12px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
 
-  <h3>2. Clinical Search (Flaw 2: SQLi & Flaw 5A: Stack Leak Test)</h3>
-  <form action="/api/v1/clinical/search" method="GET" target="_blank">
-    <input name="q" placeholder="Try: ' OR '1'='1  or  ERROR" size="35">
-    <button type="submit">Search</button>
-  </form>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  <h3>3. Add Prescription Note (Flaw 3: Stored XSS Test)</h3>
-  <form id="xssForm">
-    <input id="noteInput" placeholder="Try: <script>alert('XSS')</script>" size="40">
-    <button type="submit">Save Note</button>
-  </form>
-  <p><a href="/api/v1/prescriptions/view" target="_blank">View Rendered Prescriptions</a></p>
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
 
-  <h3>4. Upload Lab Report (Flaw 4: Unrestricted File Upload Test)</h3>
-  <form action="/api/v1/lab-reports/upload" method="POST" enctype="multipart/form-data" target="_blank">
-    <input type="file" name="report">
-    <button type="submit">Upload</button>
-  </form>
+    /* Top Bar — Crimson Vulnerable Theme */
+    header {
+      background: linear-gradient(135deg, #18181b 0%, #7f1d1d 100%);
+      color: #ffffff;
+      padding: 18px 28px;
+      box-shadow: 0 4px 16px rgba(127, 29, 29, 0.25);
+    }
 
-  <script>
-    document.getElementById('xssForm').onsubmit = async (e) => {
-      e.preventDefault();
-      await fetch('/api/v1/prescriptions/notes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ note: document.getElementById('noteInput').value })
-      });
-      alert('Saved! Click "View Rendered Prescriptions" to trigger XSS.');
-    };
-  </script>
-</body>
-</html>
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fca5a5;
+    }
+
+    .brand h1 { font-size: 1.2rem; font-weight: 700; }
+    .brand p { font-size: 0.82rem; color: #fecaca; }
+
+    .header-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(252, 165, 165, 0.45);
+      color: #fecaca;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f87171;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    /* Warning Banner */
+    .warning-bar {
+      background: var(--amber-bg);
+      border-bottom: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      font-size: 0.84rem;
+      text-align: center;
+      padding: 8px 16px;
+      font-weight: 500;
+    }
+
+    /* Main Grid */
+    main {
+      max-width: 1240px;
+      margin: 22px auto;
+      padding: 0 20px 40px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--crimson);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card h2 { font-size: 1.02rem; color: var(--navy); }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--crimson-soft);
+      color: var(--crimson-dark);
+      white-space: nowrap;
+    }
+
+    .desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="file"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--crimson);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+    }
+
+    button, .btn-link {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:active, .btn-link:active { transform: translateY(1px); }
+
+    .btn-vuln { background: var(--crimson); color: #ffffff; }
+    .btn-vuln:hover { background: var(--crimson-dark); }
+
+    .btn-dark { background: #1e293b; color: #ffffff; }
+    .btn-dark:hover { background: #0f172a; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover { background: #f8fafc; border-color: var(--crimson); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff1f2;
+      color: #9f1239;
+      border: 1px solid #fecdd3;
+      cursor: pointer;
+    }
+    .chip:hover { background: #ffe4e6; }
+
+    /* Live Exploit Output Console */
+    .console-card {
+      position: sticky;
+      top: 20px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      border-top: 4px solid #ef4444;
+    }
+
+    .console-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .console-head h2 { font-size: 1rem; color: #f8fafc; }
+
+    .status-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .status-exposed { background: #fee2e2; color: #991b1b; }
+    .status-info { background: #dbeafe; color: #1e40af; }
+
+    .endpoint-bar {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.78rem;
+      background: #1e293b;
+      color: #fca5a5;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+
+    pre {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.81rem;
+      background: #020617;
+      color: #f1f5f9;
+      padding: 14px;
+      border-radius: 8px;
+      min-height: 170px;
+      max-height: 300px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid #1e293b;
+    }
+
+    .extra-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      font-size: 0.8rem;
+      color: #fecaca;
+      display: none;
+    }
+
+    .extra-box a {
+      color: #fde047;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .stack-preview {
+      margin-top: 8px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.74rem;
+      color: #fca5a5;
+      white-space: pre-wrap;
+      max-height: 140px;
+      overflow: auto;
+    }
+
+    .history-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #94a3b8;
+      margin: 16px 0 8px;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .history-list li {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.75rem;
+      background: #1e293b;
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">!</div>
+        <div>
+          <h1>HealthTech Global EHR Portal</h1>
+          <p>TTTN3133 Secure Programming — Vulnerable Baseline (Before Patching)</p
